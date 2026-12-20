@@ -93,17 +93,54 @@ Legend:
 - [ ] Update this tracker.
 - [ ] Prepare `v0.1.0` release notes only; do not tag unless asked.
 
-## Deferred: proper-noun allowlist
+## v0.2 reserved-word allowlist — next implementation phase
 
-Do not implement in v0.1.
+Validated design is in `DESIGN.md`; implementation steps are in `PLAN.md`.
 
-- [ ] Design global allowlist storage format.
-- [ ] Design project-local allowlist discovery and storage format.
-- [ ] Define precedence: built-in protection, global list, project list.
-- [ ] Add function to add the current Visual selection to the global list.
-- [ ] Add function to add the current Visual selection to the project list.
-- [ ] Document case sensitivity and duplicate behavior.
-- [ ] Add tests for allowlist precedence and Visual add workflows.
+### Allowlist module
+
+- [ ] Add `lua/capitalize/allowlist.lua`.
+- [ ] Implement global path `stdpath("config")/capitalize-allowlist.txt`.
+- [ ] Implement project path at Git root, with cwd fallback.
+- [ ] Parse one word/phrase per line.
+- [ ] Ignore blank lines and lines whose first nonspace character is `#`.
+- [ ] Trim and collapse internal whitespace on read and on add.
+- [ ] Merge global and project entries with project-over-global precedence.
+- [ ] Keep built-in protections fixed and separate from the allowlist.
+- [ ] Reject case-insensitive duplicates when adding.
+- [ ] Create missing files and parent directories on add.
+- [ ] Warn on unreadable files; error on unwritable files.
+- [ ] Never write list files during the normal fix flow.
+
+### Transform integration
+
+- [ ] Change `text.transform(text, previous, reserved_entries)`.
+- [ ] Keep the third argument optional.
+- [ ] Match words and phrases case-insensitively with word boundaries.
+- [ ] Do not cross line breaks for phrase matches.
+- [ ] Restore stored casing when a reserved entry matches.
+- [ ] Keep `text.lua` free of `vim.*` calls.
+- [ ] Pass loaded entries from `selection.fix_region()` to the transform.
+- [ ] Confirm no-list behavior is identical to v0.1.
+
+### Add workflow
+
+- [ ] Add `<leader>cp` for project-list additions.
+- [ ] Add `<leader>cg` for global-list additions.
+- [ ] Add `:CapitalizeAddReserved project|global` with `range = true`.
+- [ ] Capture the active Visual selection for add commands.
+- [ ] Reject empty, multi-line, and blockwise selections.
+- [ ] Print usage and make no edit for invalid or missing scope.
+
+### Docs and verification
+
+- [ ] Update `README.md` with mappings, command, file paths, format, and
+      precedence.
+- [ ] Add headless tests for no-list behavior, word and phrase protection,
+      casing restoration, comments, blank lines, precedence, file creation,
+      duplicates, multi-line rejection, blockwise rejection, invalid scope,
+      and unreadable/unwritable paths.
+- [ ] Verify all v0.1 fixtures still pass unchanged.
 - [ ] Release in a later minor version.
 
 ## Deferred: full configuration

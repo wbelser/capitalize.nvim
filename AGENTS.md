@@ -15,33 +15,27 @@ conventions, and deferred work. Read `DESIGN.md` for the behavior spec and
 
 ## Current repository snapshot
 
-As of 2026-12-20 the repo contains only:
+As of 2026-12-20 the repo contains:
 
 - `LICENSE` — GPLv3, retained as-is.
-- `lua/init.lua` — 140-line skeleton transform.
-- `plugin/capitalize.lua` — 9-line skeleton mapping and user command.
+- `AGENTS.md`, `DESIGN.md`, `PLAN.md`, `TODO.md` — agent handoff docs.
+- `README.md` — GitHub landing page.
+- `lua/capitalize/init.lua` — public API.
+- `lua/capitalize/text.lua` — pure capitalization transform.
+- `lua/capitalize/selection.lua` — Visual/Ex region adapter and buffer edits.
+- `plugin/capitalize.lua` — mapping and command entrypoint.
 - Git remote: `https://github.com/wbelser/capitalize.nvim`
 - Branch: `main`
 - Installed Neovim used during design: `NVIM v0.13.0`
 
-There is no README, help doc, `pkg.json`, test suite, CI, or release tag yet.
+The original skeleton defects were fixed in Phase 1 through Phase 3. The plugin
+has been manually verified by the user for simple prose and is behaving well.
+Still absent from the repo: `pkg.json`, `doc/capitalize.txt`, an in-repo
+`tests/run.lua`, CI, and release tags.
 
-The skeleton is not a correct implementation. Known defects include:
-
-- `plugin/capitalize.lua` calls `require("capitalize")`, but the code is at
-  `lua/init.lua`; Neovim reports `module 'capitalize' not found`.
-- The Visual mapping calls the function directly while still in Visual mode,
-  so it can read stale `<` and `>` marks rather than the active selection.
-- `:FixCapitalization` ignores its Ex range.
-- Blockwise Visual mode is unsupported.
-- End columns are advanced with `+ 1`, which can split multibyte characters.
-- The transform does not lowercase stray mid-sentence capitals, which is the
-  main dictation problem.
-- Paragraph handling and abbreviation handling are incomplete.
-- There is no GitHub packaging metadata for Neovim 0.13's built-in `vim.pack`.
-
-Do not preserve these defects for compatibility. They are the reason for the
-restructure described in `PLAN.md`.
+Do not reintroduce the old stale-mark, ignored-range, or `+ 1` byte-column
+bugs. The current adapter captures active Visual state with `mode()` and
+`getpos()`, honors Ex ranges, and advances end columns by UTF-8 codepoint.
 
 ## Validated product decisions
 
@@ -51,10 +45,9 @@ for v0.1:
 1. Default rule: lowercase mid-sentence capitals unless the word is protected.
 2. Protected in v0.1: standalone `I`, `I`-contractions such as `I'm`, and
    all-uppercase tokens of two or more letters such as `NASA` or `OK`.
-3. Proper-noun allowlist is desired but explicitly deferred. It should be
-   documented as future work, including global and project-local lists and a
-   function that adds the current Visual selection to a list. Do not implement
-   it in v0.1.
+3. Proper-noun allowlist is validated for v0.2 with global and project-local
+   plain-text lists, Visual add commands, and project-over-global precedence.
+   Do not implement it in v0.1.
 4. Invocation in v0.1: Visual charwise, Visual linewise, and Ex command with a
    range. Blockwise Visual and normal-mode current-paragraph inference are out
    of scope.
@@ -66,6 +59,25 @@ for v0.1:
 7. A fuller option set must be documented as future work, not implemented.
 8. Verification is headless tests only. No CI in v0.1.
 9. Architecture: pure transform core plus thin Neovim adapter.
+
+## Validated v0.2 decisions
+
+These decisions are settled for the reserved-word allowlist:
+
+1. Storage: plain-text files, one word or phrase per line, `#` comments.
+2. Global path: `stdpath("config")/capitalize-allowlist.txt`.
+3. Project path: `.capitalize-allowlist.txt` at the Git root, falling back to
+   the current working directory outside Git.
+4. Add workflow: `<leader>cp` for project, `<leader>cg` for global, plus
+   `:CapitalizeAddReserved project|global`.
+5. Normalization: trim, collapse internal whitespace to one space, preserve
+   selected casing, reject multi-line selections.
+6. Matching: case-insensitive whole word or phrase matching, with stored casing
+   written back into the transformed text.
+7. Precedence: built-in protections stay fixed; project entries override
+   global entries when the same key appears in both.
+8. `text.transform()` gains an optional reserved-entries argument so `text.lua`
+   remains free of `vim.*` calls. No `setup()` is added for v0.2.
 
 ## Implementation conventions
 
@@ -105,20 +117,19 @@ Before handing work back, confirm:
 
 ## Future Steps
 
-The following are intentionally not part of v0.1 but must remain visible in the
-design and planning documents:
+The first item below is the validated next build phase. The rest remain later.
 
-1. Proper-noun allowlist:
-   - global list,
-   - project-local list,
-   - a function that adds the current Visual selection to either list,
-   - clear precedence rules between global and local entries.
+1. Reserved-word allowlist — v0.2, ready for implementation:
+   - global and project-local plain-text lists,
+   - Visual mappings and Ex command to add entries,
+   - case-insensitive whole word/phrase matching with stored casing restored,
+   - project-over-global precedence.
 2. Full configuration surface via `setup()`:
    - mapping enable/disable and key choice,
    - abbreviation overrides,
    - protected-token overrides,
    - boundary punctuation overrides,
-   - allowlist paths once the allowlist exists.
+   - allowlist path overrides.
 3. Automated CI with GitHub Actions against Neovim 0.13.
 4. Blockwise Visual support.
 5. Normal-mode current-paragraph command.
@@ -126,5 +137,4 @@ design and planning documents:
 7. Optional Treesitter/NLP-backed analysis, only if the simple heuristic proves
    insufficient.
 
-These items are future steps. Do not silently implement them while delivering
-v0.1.
+Do not silently implement items 2–7 while delivering the v0.2 allowlist.

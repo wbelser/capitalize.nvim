@@ -68,6 +68,7 @@ problems in place.
 | Sentence boundaries | `.`, `!`, `?` plus whitespace, excluding known abbreviations |
 | Verification | Headless tests only; no CI |
 | Architecture | Pure transform core plus thin Neovim adapter |
+| Reserved words | v0.2: global + project plain-text allowlists; not in v0.1 |
 
 ## Behavior specification
 
@@ -196,6 +197,7 @@ output: First line
 lua/capitalize/init.lua      public API; orchestration
 lua/capitalize/text.lua      pure capitalization transform and rules
 lua/capitalize/selection.lua Visual/Ex region resolution and buffer edits
+lua/capitalize/allowlist.lua reserved-word file discovery, parsing, writing
 plugin/capitalize.lua        keymap + user command only
 pkg.json                     vim.pack manifest
 README.md                    installation and usage
@@ -299,16 +301,71 @@ Required coverage:
 - multibyte-safe end-column conversion,
 - unchanged/no-op result.
 
+## v0.2 reserved-word allowlist
+
+### File format and discovery
+
+The plugin reads two plain-text files:
+
+- global: `stdpath("config")/capitalize-allowlist.txt`
+- project: `.capitalize-allowlist.txt` at the Git root, or the current working
+  directory when the buffer is not in a Git repository
+
+Each nonblank line is one reserved word or phrase. Lines whose first nonspace
+character is `#` are comments. Inline comments are not supported. On read and
+on add, leading/trailing whitespace is trimmed and internal whitespace is
+collapsed to a single space. Missing or empty files produce no entries.
+
+The global list is read first, then the project list. If both contain the same
+case-insensitive key, the project entry wins. Built-in protections (`I`,
+`I'` contractions, all-caps tokens, title abbreviations) remain fixed and are
+not overridden by allowlist entries.
+
+### Transform integration
+
+`text.transform()` gains an optional third argument, `reserved_entries`, an
+array of stored strings. The transform stays pure; `allowlist.lua` owns all
+file and Neovim API access.
+
+Reserved entries are matched case-insensitively as whole words or phrases with
+word boundaries. A phrase such as `New York` protects the adjacent two-word
+sequence; phrase matching does not cross line breaks. When a match is found,
+the stored casing is written back and the normal lowercase/uppercase rule is
+skipped for those tokens. With no entries, behavior is identical to v0.1.
+
+### Add workflow
+
+`<leader>cp` adds the current Visual selection to the project list;
+`<leader>cg` adds it to the global list. The Ex form is
+`:CapitalizeAddReserved project` or `:CapitalizeAddReserved global`; a missing
+or invalid scope prints usage and makes no edit.
+
+The command captures the active Visual selection the same way as
+`fix_visual()`, normalizes it, and rejects empty, multi-line, or blockwise
+selections. Duplicate detection is case-insensitive, so `Smith`, `smith`, and
+`SMITH` are the same entry. If the target file does not exist, the plugin
+creates it and any missing parent directories.
+
+### Errors and verification
+
+Unreadable list files warn and are skipped. Unwritable list files produce an
+error notification. The transform still runs with entries that loaded
+successfully.
+
+Headless verification covers: unchanged behavior with no lists, single-word
+and multi-word protection, case-insensitive matching with stored casing
+restored, comment and blank-line parsing, project-over-global precedence,
+add-command file creation, duplicate rejection, multi-line rejection, and
+invalid scope handling. CI remains out of scope.
+
 ## Future work
 
 Documented but deferred:
 
-1. Proper-noun allowlist with global and project-local lists.
-2. Visual command to add the selected name to either allowlist.
-3. Precedence rules between global, project-local, and built-in protection.
-4. `setup()` with mapping, abbreviation, protection, and boundary options.
-5. CI against Neovim 0.13.
-6. Blockwise Visual support.
-7. Normal-mode current-paragraph command.
-8. Better Unicode-aware tokenization.
-9. Optional Treesitter/NLP analysis only if the simple heuristic is insufficient.
+1. Full `setup()` with mapping, abbreviation, protection, boundary, and
+   allowlist-path overrides.
+2. CI against Neovim 0.13.
+3. Blockwise Visual support.
+4. Normal-mode current-paragraph command.
+5. Better Unicode-aware tokenization and non-Latin sentence rules.
+6. Optional Treesitter/NLP analysis only if the simple heuristic is insufficient.

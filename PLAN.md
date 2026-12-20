@@ -26,6 +26,7 @@ plugin/capitalize.lua
 lua/capitalize/init.lua
 lua/capitalize/text.lua
 lua/capitalize/selection.lua
+lua/capitalize/allowlist.lua
 doc/capitalize.txt
 tests/run.lua
 ```
@@ -290,13 +291,88 @@ Acceptance:
 - No deferred feature was implemented.
 - Working tree is ready for user review.
 
+## Phase 8 — Reserved-word allowlist (v0.2)
+
+Implement only after v0.1 verification is accepted. This phase adds the
+validated allowlist without changing default behavior when no lists exist.
+
+### Step 1 — Add `lua/capitalize/allowlist.lua`
+
+Responsibilities:
+
+- `global_path()` → `vim.fn.stdpath("config") .. "/capitalize-allowlist.txt"`.
+- `project_path(buf)` → `.capitalize-allowlist.txt` at the Git root; fall back
+  to the current working directory outside Git.
+- `read_lines(path)` → empty array when the file is missing or unreadable;
+  warn on unreadable files.
+- `parse(lines)` → entries array; trim, collapse internal whitespace to one
+  space, ignore blank lines and lines whose first nonspace character is `#`.
+- `load(buf)` → global entries merged with project entries; project entries
+  override global entries on case-insensitive keys; built-in protections stay
+  fixed.
+- `normalize(selection)` → single-line trimmed/collapsed string, or `nil`.
+- `add(scope, term)` → create parent directories and file if needed, reject
+  duplicates case-insensitively, append the normalized term, notify success or
+  duplicate.
+
+No list file writes during the normal fix flow.
+
+### Step 2 — Extend the pure transform
+
+- Change `text.transform(text, previous, reserved_entries)`.
+- Third argument is optional; default is no entries.
+- Match entries case-insensitively as whole words or phrases with word
+  boundaries; phrase matching uses single spaces and does not cross line
+  breaks.
+- When a match is found, emit the stored casing and skip normal casing rules
+  for those tokens.
+- Keep `text.lua` free of `vim.*` calls.
+
+### Step 3 — Wire loading and add commands
+
+- In `selection.fix_region()`, call `allowlist.load(buf)` and pass its entries
+  to `text.transform()`.
+- In `plugin/capitalize.lua`, add:
+  - `<leader>cp` → `require("capitalize").add_reserved("project")`,
+  - `<leader>cg` → `require("capitalize").add_reserved("global")`,
+  - `:CapitalizeAddReserved project|global` with `range = true`.
+- `add_reserved()` captures the active Visual selection using the same active
+  Visual logic as `fix_visual()`, rejects empty/multi-line/blockwise selections,
+  and calls `allowlist.add()`.
+- Invalid or missing scope prints usage and makes no edit.
+
+### Step 4 — Update docs and tests
+
+- Update `README.md` with the two new mappings, the Ex command, file locations,
+  file format, and precedence.
+- Add headless tests for:
+  - no-list behavior unchanged,
+  - single-word and multi-word protection,
+  - case-insensitive matching with stored casing restored,
+  - comments and blank lines,
+  - project-over-global precedence,
+  - add-command file creation,
+  - duplicate rejection,
+  - multi-line and blockwise rejection,
+  - invalid scope handling,
+  - unreadable/unwritable paths.
+
+Acceptance:
+
+```sh
+nvim --headless --clean -u NONE -l tests/run.lua
+```
+
+All v0.1 fixtures still pass unchanged.
+
 ## Definition of done
 
 The plugin is done when:
 
 - the module loads with `require("capitalize")`,
-- the Visual and Ex workflows work as specified,
+- the v0.1 Visual and Ex workflows still work as specified,
 - the core dictation cases are corrected,
+- reserved words and phrases can be protected through global and project lists,
 - errors are explicit and non-destructive,
 - headless tests pass,
 - GitHub/`vim.pack` metadata and docs are present,
