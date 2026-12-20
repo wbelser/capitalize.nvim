@@ -1,0 +1,130 @@
+# TODO.md
+
+Task tracker for `capitalize.nvim` v0.1.
+
+Legend:
+
+- `[ ]` not started
+- `[x]` complete and verified
+
+## v0.1 implementation
+
+### Module restructure
+
+- [ ] Create `lua/capitalize/`.
+- [ ] Add `lua/capitalize/init.lua` with public API.
+- [ ] Remove old `lua/init.lua`.
+- [ ] Verify `require("capitalize")` succeeds from the repo root.
+
+### Pure transform core
+
+- [ ] Add `lua/capitalize/text.lua`.
+- [ ] Determine first-token direction from preceding context.
+- [ ] Lowercase unprotected mid-sentence capitals.
+- [ ] Uppercase sentence and paragraph starts.
+- [ ] Preserve `I`, `I'` contractions, and all-caps tokens.
+- [ ] Ignore built-in abbreviations as sentence endings.
+- [ ] Preserve punctuation, whitespace, indentation, and line endings.
+- [ ] Keep future allowlist seam internal; do not implement it now.
+
+### Selection adapter
+
+- [ ] Add `lua/capitalize/selection.lua`.
+- [ ] Capture active Visual selection from `getpos("v")` and `getpos(".")`.
+- [ ] Normalize reversed charwise selections.
+- [ ] Support linewise Visual selections.
+- [ ] Reject blockwise Visual mode with a warning.
+- [ ] Convert Ex ranges from `opts.line1` / `opts.line2`.
+- [ ] Convert inclusive Visual end columns to exclusive API end columns with
+      UTF-8-safe byte indexing.
+- [ ] Extract selected text and preceding context.
+- [ ] Write transformed text with one `nvim_buf_set_text()` call.
+- [ ] No-op on empty selection or unchanged result.
+- [ ] Warn on `:FixCapitalization` with no range.
+- [ ] Report unmodifiable buffers and write errors via `vim.notify()`.
+
+### Plugin entrypoint
+
+- [ ] Rewrite `plugin/capitalize.lua`.
+- [ ] Add `<leader>cc` Visual mapping calling `fix_visual()`.
+- [ ] Add `:FixCapitalization` with `range = true` calling `fix_range(opts)`.
+- [ ] Do not add `setup()` or configuration globals.
+
+### Packaging and documentation
+
+- [ ] Add `pkg.json` with name, description, version `0.1.0`, and
+      `engines.nvim: ">=0.13.0"`.
+- [ ] Add `README.md` with `vim.pack.add` installation.
+- [ ] Document optional pinned install with `vim.version.range("0.1")`.
+- [ ] Document `<leader>cc`, `:FixCapitalization`, and protected tokens.
+- [ ] Document v0.1 limitation: proper nouns may be lowercased.
+- [ ] Add `doc/capitalize.txt` help tags.
+- [ ] Keep `LICENSE` unchanged.
+
+### Tests
+
+- [ ] Add `tests/run.lua`.
+- [ ] Add pure transform fixtures:
+  - [ ] `hello. this Is A Test.` → `Hello. This is a test.`
+  - [ ] preceding sentence start → uppercase first word
+  - [ ] preceding mid-sentence context → lowercase first word
+  - [ ] `NASA`, `OK`, `I`, `I'm`, `NASA's` protected
+  - [ ] standalone `A` lowercases mid-sentence
+  - [ ] `Mr.`, `etc.`, `e.g.`, `i.e.` not sentence endings
+  - [ ] `!`, `?`, ellipses, and closing quotes as boundaries
+  - [ ] blank lines before/inside selection start paragraphs
+- [ ] Add buffer integration tests:
+  - [ ] charwise Visual selection
+  - [ ] reversed charwise Visual selection
+  - [ ] linewise Visual selection
+  - [ ] Ex line range
+  - [ ] no-range warning path
+  - [ ] blockwise rejection
+  - [ ] multibyte end-column handling
+  - [ ] unchanged result is a no-op
+- [ ] Verify `nvim --headless --clean -u NONE -l tests/run.lua` exits 0.
+
+### Final verification
+
+- [ ] Confirm Neovim 0.13+ behavior.
+- [ ] Load through a scratch `vim.pack.add` config and verify mapping/command.
+- [ ] Run `:checkhealth vim.pack` with no manifest errors.
+- [ ] Confirm headless tests pass with no network or plugin dependencies.
+- [ ] Update this tracker.
+- [ ] Prepare `v0.1.0` release notes only; do not tag unless asked.
+
+## Deferred: proper-noun allowlist
+
+Do not implement in v0.1.
+
+- [ ] Design global allowlist storage format.
+- [ ] Design project-local allowlist discovery and storage format.
+- [ ] Define precedence: built-in protection, global list, project list.
+- [ ] Add function to add the current Visual selection to the global list.
+- [ ] Add function to add the current Visual selection to the project list.
+- [ ] Document case sensitivity and duplicate behavior.
+- [ ] Add tests for allowlist precedence and Visual add workflows.
+- [ ] Release in a later minor version.
+
+## Deferred: full configuration
+
+Do not implement in v0.1.
+
+- [ ] Add `require("capitalize").setup(opts)`.
+- [ ] Option to enable/disable the default mapping.
+- [ ] Option to choose the mapping key.
+- [ ] Option to override the abbreviation list.
+- [ ] Option to override protected tokens.
+- [ ] Option to override boundary punctuation.
+- [ ] Option to configure allowlist paths once allowlists exist.
+- [ ] Validate options and document all defaults.
+
+## Deferred: other enhancements
+
+- [ ] GitHub Actions CI against Neovim 0.13.
+- [ ] Blockwise Visual support.
+- [ ] Normal-mode current-paragraph command.
+- [ ] Better Unicode-aware word tokenization.
+- [ ] Non-Latin sentence rules.
+- [ ] Optional Treesitter/NLP-backed analysis only if the simple heuristic is
+      insufficient.
