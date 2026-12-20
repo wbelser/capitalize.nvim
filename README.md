@@ -71,6 +71,9 @@ Protected tokens include:
 
 No `setup()` call is required; the plugin uses fixed defaults.
 
+For a step-by-step manual checklist with copyable examples and expected output,
+see [docs/test.md](docs/test.md).
+
 ## Limitations and future work
 
 Proper nouns are not detected automatically, but you can preserve them with the v0.2 allowlist. Word rules are ASCII-oriented and do not cover full Unicode or non-Latin sentence semantics.

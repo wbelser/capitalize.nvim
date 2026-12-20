@@ -143,6 +143,15 @@ Validated design is in `DESIGN.md`; implementation steps are in `PLAN.md`.
 - [x] Verify all v0.1 fixtures still pass unchanged.
 - [ ] Release in a later minor version.
 
+## Manual test guide and alphanumeric tokens — implemented
+
+- [x] Add `docs/test.md` with manual before/after examples.
+- [x] Document allowlist setup, mappings, Ex commands, and troubleshooting.
+- [x] Accept alphanumeric-first tokens such as `3D`, `4K`, `2nd`, and `iPhone`.
+- [x] Keep pure numbers as no-ops that still consume sentence-start state.
+- [x] Add headless fixtures for `3D`, `3D class`, `4K`, `iPhone`, and `2026`.
+- [x] Verify `nvim --headless --clean -u NONE -l tests/run.lua` still passes.
+
 ## Deferred: full configuration
 
 Do not implement in v0.1.

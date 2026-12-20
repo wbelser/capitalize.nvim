@@ -158,6 +158,29 @@ local reserved_fixtures = {
     entries = { "New York" },
     expected = "New York was cold.",
   },
+  {
+    text = "students in my 3D class all found...",
+    entries = { "3D" },
+    expected = "Students in my 3D class all found...",
+  },
+  {
+    text = "students in my 3D class all found...",
+    expected = "Students in my 3d class all found...",
+  },
+  {
+    text = "we use 3D class software today.",
+    entries = { "3D class" },
+    expected = "We use 3D class software today.",
+  },
+  {
+    text = "the 4K display and iPhone app are new.",
+    entries = { "4K", "iPhone" },
+    expected = "The 4K display and iPhone app are new.",
+  },
+  {
+    text = "2026 was a Good Year.",
+    expected = "2026 was a good year.",
+  },
   { text = "i met smith today.", expected = "I met smith today." },
 }
 
@@ -225,6 +248,12 @@ write(project_path, "# project\nSMITH\n")
 reset({ "he met smith today." })
 cap.fix_region(whole_line())
 check("project precedence", current(), { "He met SMITH today." })
+
+write(global_path, "3D\n")
+write(project_path, nil)
+reset({ "students in my 3D class all found..." })
+cap.fix_region(whole_line())
+check("3D allowlist integration", current(), { "Students in my 3D class all found..." })
 
 -- Add workflow from Visual mappings and Ex command.
 write(global_path, nil)

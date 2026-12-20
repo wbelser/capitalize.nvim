@@ -26,6 +26,7 @@ As of 2026-12-20 the repo contains:
 - `lua/capitalize/allowlist.lua` — global/project allowlist read, merge, and add logic.
 - `plugin/capitalize.lua` — mapping and command entrypoint.
 - `tests/run.lua` — headless test runner for transform and buffer integration cases.
+- `docs/test.md` — human-facing manual testing guide with before/after examples.
 - Git remote: `https://github.com/wbelser/capitalize.nvim`
 - Branch: `main`
 - Installed Neovim used during design: `NVIM v0.13.0`
@@ -87,6 +88,21 @@ These decisions are settled for the reserved-word allowlist:
 8. `text.transform()` gains an optional reserved-entries argument so `text.lua`
    remains free of `vim.*` calls. No `setup()` is added for v0.2.
 
+## Validated verification-guide decisions
+
+These decisions came from the `3D` testing issue and should stay stable:
+
+1. `docs/test.md` is the human-facing manual checklist; `tests/run.lua` remains
+   the authoritative regression suite.
+2. Tokenization accepts alphanumeric-first tokens so allowlist entries such as
+   `3D`, `4K`, `2nd`, and `iPhone` match as whole words.
+3. Pure numbers remain harmless no-ops and still consume sentence-start state.
+4. Without an allowlist entry, mid-sentence `3D` follows the normal rule and
+   becomes `3d`; with an entry, stored casing is restored.
+5. Ex add commands use the supplied line range; the Visual mappings are the
+   exact-selection path for adding a word or phrase.
+6. The manual guide does not add a new `setup()` surface or CI.
+
 ## Implementation conventions
 
 - Target LuaJIT / Lua 5.1 compatible Lua as used by Neovim 0.13.
@@ -119,13 +135,16 @@ Before handing work back, confirm:
 - `:FixCapitalization` without a range produces a warning and makes no edit.
 - Blockwise Visual mode produces a warning and makes no edit.
 - `nvim --headless --clean -u NONE -l tests/run.lua` passes.
+- `docs/test.md` provides current manual before/after examples.
 - README documents `vim.pack.add`.
 - `pkg.json` declares `engines.nvim: ">=0.13.0"`.
 - `TODO.md` accurately reflects completed and deferred items.
 
 ## Future Steps
 
-The first item below is the validated next build phase. The rest remain later.
+The verification-guide decisions above are already implemented; do not regress
+them. The first item below is the validated next build phase. The rest remain
+later.
 
 1. Full configuration surface via `setup()` — next build phase:
    - mapping enable/disable and key choice,

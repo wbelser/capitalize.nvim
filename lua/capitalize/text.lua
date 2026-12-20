@@ -1,6 +1,8 @@
 local M = {}
 
-local WORD = "[%a][%a'%-]*"
+-- Tokens may start with a digit so reserved terms such as 3D, 4K, and 2nd
+-- can be matched as whole words. Pure numbers are harmless no-ops.
+local WORD = "[%w][%w'%-]*"
 
 local ABBREVIATIONS = {
   cf = true,
