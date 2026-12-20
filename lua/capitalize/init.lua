@@ -16,8 +16,4 @@ function M.fix_range(opts)
   return require("capitalize.selection").fix_range(opts)
 end
 
--- Temporary compatibility alias for the skeleton plugin entrypoint.
--- Phase 4 will rewrite plugin/capitalize.lua and remove this alias.
-M.fix_capitalization = M.fix_visual
-
 return M
