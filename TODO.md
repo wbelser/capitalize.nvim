@@ -1,6 +1,6 @@
 # TODO.md
 
-Task tracker for `capitalize.nvim` v0.1.
+Task tracker for `capitalize.nvim`.
 
 Legend:
 
@@ -11,136 +11,136 @@ Legend:
 
 ### Module restructure
 
-- [ ] Create `lua/capitalize/`.
-- [ ] Add `lua/capitalize/init.lua` with public API.
-- [ ] Remove old `lua/init.lua`.
-- [ ] Verify `require("capitalize")` succeeds from the repo root.
+- [x] Create `lua/capitalize/`.
+- [x] Add `lua/capitalize/init.lua` with public API.
+- [x] Remove old `lua/init.lua`.
+- [x] Verify `require("capitalize")` succeeds from the repo root.
 
 ### Pure transform core
 
-- [ ] Add `lua/capitalize/text.lua`.
-- [ ] Determine first-token direction from preceding context.
-- [ ] Lowercase unprotected mid-sentence capitals.
-- [ ] Uppercase sentence and paragraph starts.
-- [ ] Preserve `I`, `I'` contractions, and all-caps tokens.
-- [ ] Ignore built-in abbreviations as sentence endings.
-- [ ] Preserve punctuation, whitespace, indentation, and line endings.
-- [ ] Keep future allowlist seam internal; do not implement it now.
+- [x] Add `lua/capitalize/text.lua`.
+- [x] Determine first-token direction from preceding context.
+- [x] Lowercase unprotected mid-sentence capitals.
+- [x] Uppercase sentence and paragraph starts.
+- [x] Preserve `I`, `I'` contractions, and all-caps tokens.
+- [x] Ignore built-in abbreviations as sentence endings.
+- [x] Preserve punctuation, whitespace, indentation, and line endings.
+- [x] Keep future allowlist seam internal; do not implement it now.
 
 ### Selection adapter
 
-- [ ] Add `lua/capitalize/selection.lua`.
-- [ ] Capture active Visual selection from `getpos("v")` and `getpos(".")`.
-- [ ] Normalize reversed charwise selections.
-- [ ] Support linewise Visual selections.
-- [ ] Reject blockwise Visual mode with a warning.
-- [ ] Convert Ex ranges from `opts.line1` / `opts.line2`.
-- [ ] Convert inclusive Visual end columns to exclusive API end columns with
+- [x] Add `lua/capitalize/selection.lua`.
+- [x] Capture active Visual selection from `getpos("v")` and `getpos(".")`.
+- [x] Normalize reversed charwise selections.
+- [x] Support linewise Visual selections.
+- [x] Reject blockwise Visual mode with a warning.
+- [x] Convert Ex ranges from `opts.line1` / `opts.line2`.
+- [x] Convert inclusive Visual end columns to exclusive API end columns with
       UTF-8-safe byte indexing.
-- [ ] Extract selected text and preceding context.
-- [ ] Write transformed text with one `nvim_buf_set_text()` call.
-- [ ] No-op on empty selection or unchanged result.
-- [ ] Warn on `:FixCapitalization` with no range.
-- [ ] Report unmodifiable buffers and write errors via `vim.notify()`.
+- [x] Extract selected text and preceding context.
+- [x] Write transformed text with one `nvim_buf_set_text()` call.
+- [x] No-op on empty selection or unchanged result.
+- [x] Warn on `:FixCapitalization` with no range.
+- [x] Report unmodifiable buffers and write errors via `vim.notify()`.
 
 ### Plugin entrypoint
 
-- [ ] Rewrite `plugin/capitalize.lua`.
-- [ ] Add `<leader>cc` Visual mapping calling `fix_visual()`.
-- [ ] Add `:FixCapitalization` with `range = true` calling `fix_range(opts)`.
-- [ ] Do not add `setup()` or configuration globals.
+- [x] Rewrite `plugin/capitalize.lua`.
+- [x] Add `<leader>cc` Visual mapping calling `fix_visual()`.
+- [x] Add `:FixCapitalization` with `range = true` calling `fix_range(opts)`.
+- [x] Do not add `setup()` or configuration globals.
 
 ### Packaging and documentation
 
 - [ ] Add `pkg.json` with name, description, version `0.1.0`, and
       `engines.nvim: ">=0.13.0"`.
-- [ ] Add `README.md` with `vim.pack.add` installation.
-- [ ] Document optional pinned install with `vim.version.range("0.1")`.
-- [ ] Document `<leader>cc`, `:FixCapitalization`, and protected tokens.
-- [ ] Document v0.1 limitation: proper nouns may be lowercased.
+- [x] Add `README.md` with `vim.pack.add` installation.
+- [x] Document optional pinned install with `vim.version.range("0.1")`.
+- [x] Document `<leader>cc`, `:FixCapitalization`, and protected tokens.
+- [x] Document v0.1 limitation: proper nouns may be lowercased.
 - [ ] Add `doc/capitalize.txt` help tags.
-- [ ] Keep `LICENSE` unchanged.
+- [x] Keep `LICENSE` unchanged.
 
 ### Tests
 
-- [ ] Add `tests/run.lua`.
-- [ ] Add pure transform fixtures:
-  - [ ] `hello. this Is A Test.` → `Hello. This is a test.`
-  - [ ] preceding sentence start → uppercase first word
-  - [ ] preceding mid-sentence context → lowercase first word
-  - [ ] `NASA`, `OK`, `I`, `I'm`, `NASA's` protected
-  - [ ] standalone `A` lowercases mid-sentence
-  - [ ] `Mr.`, `etc.`, `e.g.`, `i.e.` not sentence endings
-  - [ ] `!`, `?`, ellipses, and closing quotes as boundaries
-  - [ ] blank lines before/inside selection start paragraphs
-- [ ] Add buffer integration tests:
-  - [ ] charwise Visual selection
-  - [ ] reversed charwise Visual selection
-  - [ ] linewise Visual selection
-  - [ ] Ex line range
-  - [ ] no-range warning path
-  - [ ] blockwise rejection
-  - [ ] multibyte end-column handling
-  - [ ] unchanged result is a no-op
-- [ ] Verify `nvim --headless --clean -u NONE -l tests/run.lua` exits 0.
+- [x] Add `tests/run.lua`.
+- [x] Add pure transform fixtures:
+  - [x] `hello. this Is A Test.` → `Hello. This is a test.`
+  - [x] preceding sentence start → uppercase first word
+  - [x] preceding mid-sentence context → lowercase first word
+  - [x] `NASA`, `OK`, `I`, `I'm`, `NASA's` protected
+  - [x] standalone `A` lowercases mid-sentence
+  - [x] `Mr.`, `etc.`, `e.g.`, `i.e.` not sentence endings
+  - [x] `!`, `?`, ellipses, and closing quotes as boundaries
+  - [x] blank lines before/inside selection start paragraphs
+- [x] Add buffer integration tests:
+  - [x] charwise Visual selection
+  - [x] reversed charwise Visual selection
+  - [x] linewise Visual selection
+  - [x] Ex line range
+  - [x] no-range warning path
+  - [x] blockwise rejection
+  - [x] multibyte end-column handling
+  - [x] unchanged result is a no-op
+- [x] Verify `nvim --headless --clean -u NONE -l tests/run.lua` exits 0.
 
 ### Final verification
 
-- [ ] Confirm Neovim 0.13+ behavior.
+- [x] Confirm Neovim 0.13+ behavior.
 - [ ] Load through a scratch `vim.pack.add` config and verify mapping/command.
 - [ ] Run `:checkhealth vim.pack` with no manifest errors.
-- [ ] Confirm headless tests pass with no network or plugin dependencies.
-- [ ] Update this tracker.
+- [x] Confirm headless tests pass with no network or plugin dependencies.
+- [x] Update this tracker.
 - [ ] Prepare `v0.1.0` release notes only; do not tag unless asked.
 
-## v0.2 reserved-word allowlist — next implementation phase
+## v0.2 reserved-word allowlist — implemented
 
 Validated design is in `DESIGN.md`; implementation steps are in `PLAN.md`.
 
 ### Allowlist module
 
-- [ ] Add `lua/capitalize/allowlist.lua`.
-- [ ] Implement global path `stdpath("config")/capitalize-allowlist.txt`.
-- [ ] Implement project path at Git root, with cwd fallback.
-- [ ] Parse one word/phrase per line.
-- [ ] Ignore blank lines and lines whose first nonspace character is `#`.
-- [ ] Trim and collapse internal whitespace on read and on add.
-- [ ] Merge global and project entries with project-over-global precedence.
-- [ ] Keep built-in protections fixed and separate from the allowlist.
-- [ ] Reject case-insensitive duplicates when adding.
-- [ ] Create missing files and parent directories on add.
-- [ ] Warn on unreadable files; error on unwritable files.
-- [ ] Never write list files during the normal fix flow.
+- [x] Add `lua/capitalize/allowlist.lua`.
+- [x] Implement global path `stdpath("config")/capitalize-allowlist.txt`.
+- [x] Implement project path at Git root, with cwd fallback.
+- [x] Parse one word/phrase per line.
+- [x] Ignore blank lines and lines whose first nonspace character is `#`.
+- [x] Trim and collapse internal whitespace on read and on add.
+- [x] Merge global and project entries with project-over-global precedence.
+- [x] Keep built-in protections fixed and separate from the allowlist.
+- [x] Reject case-insensitive duplicates when adding.
+- [x] Create missing files and parent directories on add.
+- [x] Warn on unreadable files; error on unwritable files.
+- [x] Never write list files during the normal fix flow.
 
 ### Transform integration
 
-- [ ] Change `text.transform(text, previous, reserved_entries)`.
-- [ ] Keep the third argument optional.
-- [ ] Match words and phrases case-insensitively with word boundaries.
-- [ ] Do not cross line breaks for phrase matches.
-- [ ] Restore stored casing when a reserved entry matches.
-- [ ] Keep `text.lua` free of `vim.*` calls.
-- [ ] Pass loaded entries from `selection.fix_region()` to the transform.
-- [ ] Confirm no-list behavior is identical to v0.1.
+- [x] Change `text.transform(text, previous, reserved_entries)`.
+- [x] Keep the third argument optional.
+- [x] Match words and phrases case-insensitively with word boundaries.
+- [x] Do not cross line breaks for phrase matches.
+- [x] Restore stored casing when a reserved entry matches.
+- [x] Keep `text.lua` free of `vim.*` calls.
+- [x] Pass loaded entries from `selection.fix_region()` to the transform.
+- [x] Confirm no-list behavior is identical to v0.1.
 
 ### Add workflow
 
-- [ ] Add `<leader>cp` for project-list additions.
-- [ ] Add `<leader>cg` for global-list additions.
-- [ ] Add `:CapitalizeAddReserved project|global` with `range = true`.
-- [ ] Capture the active Visual selection for add commands.
-- [ ] Reject empty, multi-line, and blockwise selections.
-- [ ] Print usage and make no edit for invalid or missing scope.
+- [x] Add `<leader>cp` for project-list additions.
+- [x] Add `<leader>cg` for global-list additions.
+- [x] Add `:CapitalizeAddReserved project|global` with `range = true`.
+- [x] Capture the active Visual selection for add commands.
+- [x] Reject empty, multi-line, and blockwise selections.
+- [x] Print usage and make no edit for invalid or missing scope.
 
 ### Docs and verification
 
-- [ ] Update `README.md` with mappings, command, file paths, format, and
+- [x] Update `README.md` with mappings, command, file paths, format, and
       precedence.
-- [ ] Add headless tests for no-list behavior, word and phrase protection,
+- [x] Add headless tests for no-list behavior, word and phrase protection,
       casing restoration, comments, blank lines, precedence, file creation,
       duplicates, multi-line rejection, blockwise rejection, invalid scope,
       and unreadable/unwritable paths.
-- [ ] Verify all v0.1 fixtures still pass unchanged.
+- [x] Verify all v0.1 fixtures still pass unchanged.
 - [ ] Release in a later minor version.
 
 ## Deferred: full configuration

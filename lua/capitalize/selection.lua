@@ -1,4 +1,5 @@
 local text = require("capitalize.text")
+local allowlist = require("capitalize.allowlist")
 
 local M = {}
 
@@ -41,7 +42,9 @@ local function line_region(buf, first_line, last_line)
   }
 end
 
-local function capture_visual(buf)
+local function capture_visual(buf, quiet)
+  local notify = quiet and function() end or warn
+
   -- While the mapping is running we are still in Visual mode. mode() reflects
   -- the active mode; visualmode() only reports the previous Visual mode.
   local mode = vim.fn.mode()
@@ -49,17 +52,17 @@ local function capture_visual(buf)
   local cursor = vim.fn.getpos(".")
 
   if mode == "\22" then
-    warn("blockwise visual selection is not supported")
+    notify("blockwise visual selection is not supported")
     return nil
   end
 
   if mode ~= "v" and mode ~= "V" then
-    warn("no visual selection found")
+    notify("no visual selection found")
     return nil
   end
 
   if anchor[2] == 0 or cursor[2] == 0 then
-    warn("no visual selection found")
+    notify("no visual selection found")
     return nil
   end
 
@@ -90,6 +93,56 @@ local function leave_visual_mode()
   vim.api.nvim_feedkeys(esc, "x", false)
 end
 
+function M.capture_visual_text(quiet)
+  local buf = vim.api.nvim_get_current_buf()
+  local region = capture_visual(buf, quiet)
+  if not region then
+    return nil
+  end
+  leave_visual_mode()
+  if region.end_row ~= region.start_row then
+    if not quiet then
+      warn("multi-line selection cannot be saved")
+    end
+    return nil
+  end
+
+  local lines = vim.api.nvim_buf_get_text(
+    buf,
+    region.start_row,
+    region.start_col,
+    region.end_row,
+    region.end_col,
+    {}
+  )
+  if #lines == 0 then
+    if not quiet then
+      warn("no visual selection found")
+    end
+    return nil
+  end
+  return lines[1]
+end
+
+function M.capture_range_text(opts)
+  if not opts or not opts.range or opts.range == 0 then
+    warn("CapitalizeAddReserved requires a selection or line range")
+    return nil
+  end
+  if not opts.line1 or not opts.line2 or opts.line1 ~= opts.line2 then
+    warn("multi-line selection cannot be saved")
+    return nil
+  end
+
+  local buf = vim.api.nvim_get_current_buf()
+  local line = get_line(buf, opts.line1 - 1)
+  if line == "" then
+    warn("no selection to add")
+    return nil
+  end
+  return line
+end
+
 function M.fix_region(region)
   if not region then
     warn("no region to transform")
@@ -117,7 +170,8 @@ function M.fix_region(region)
   local previous_lines = vim.api.nvim_buf_get_text(buf, 0, 0, region.start_row, region.start_col, {})
   local original = table.concat(selected_lines, "\n")
   local previous = table.concat(previous_lines, "\n")
-  local result = text.transform(original, previous)
+  local reserved = allowlist.load(buf)
+  local result = text.transform(original, previous, reserved)
   if result == original then
     return false
   end

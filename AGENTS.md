@@ -23,15 +23,23 @@ As of 2026-12-20 the repo contains:
 - `lua/capitalize/init.lua` — public API.
 - `lua/capitalize/text.lua` — pure capitalization transform.
 - `lua/capitalize/selection.lua` — Visual/Ex region adapter and buffer edits.
+- `lua/capitalize/allowlist.lua` — global/project allowlist read, merge, and add logic.
 - `plugin/capitalize.lua` — mapping and command entrypoint.
+- `tests/run.lua` — headless test runner for transform and buffer integration cases.
 - Git remote: `https://github.com/wbelser/capitalize.nvim`
 - Branch: `main`
 - Installed Neovim used during design: `NVIM v0.13.0`
 
-The original skeleton defects were fixed in Phase 1 through Phase 3. The plugin
-has been manually verified by the user for simple prose and is behaving well.
-Still absent from the repo: `pkg.json`, `doc/capitalize.txt`, an in-repo
-`tests/run.lua`, CI, and release tags.
+The original skeleton defects were fixed in Phase 1 through Phase 3. The v0.2
+reserved-word allowlist is implemented (global/project plain-text lists, Visual
+add mappings, `:CapitalizeAddReserved`, case-insensitive matching with stored
+casing restored, and project-over-global precedence). The in-repo headless test
+suite exists and passes with `nvim --headless --clean -u NONE -l tests/run.lua`.
+The plugin has also been manually verified by the user for simple prose and is
+behaving well.
+
+Still absent from the repo: `pkg.json`, `doc/capitalize.txt`, CI, and release
+tags.
 
 Do not reintroduce the old stale-mark, ignored-range, or `+ 1` byte-column
 bugs. The current adapter captures active Visual state with `mode()` and
@@ -119,22 +127,17 @@ Before handing work back, confirm:
 
 The first item below is the validated next build phase. The rest remain later.
 
-1. Reserved-word allowlist — v0.2, ready for implementation:
-   - global and project-local plain-text lists,
-   - Visual mappings and Ex command to add entries,
-   - case-insensitive whole word/phrase matching with stored casing restored,
-   - project-over-global precedence.
-2. Full configuration surface via `setup()`:
+1. Full configuration surface via `setup()` — next build phase:
    - mapping enable/disable and key choice,
    - abbreviation overrides,
    - protected-token overrides,
    - boundary punctuation overrides,
    - allowlist path overrides.
-3. Automated CI with GitHub Actions against Neovim 0.13.
-4. Blockwise Visual support.
-5. Normal-mode current-paragraph command.
-6. Better Unicode-aware word tokenization and non-Latin sentence rules.
-7. Optional Treesitter/NLP-backed analysis, only if the simple heuristic proves
+2. Automated CI with GitHub Actions against Neovim 0.13.
+3. Blockwise Visual support.
+4. Normal-mode current-paragraph command.
+5. Better Unicode-aware word tokenization and non-Latin sentence rules.
+6. Optional Treesitter/NLP-backed analysis, only if the simple heuristic proves
    insufficient.
 
-Do not silently implement items 2–7 while delivering the v0.2 allowlist.
+Do not silently implement items 2–6 while delivering the next phase.

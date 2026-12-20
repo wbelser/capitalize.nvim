@@ -23,13 +23,13 @@ vim.pack.add({
 })
 ```
 
-To pin to the `0.1` line:
+To pin to the `0.2` line:
 
 ```lua
 vim.pack.add({
   {
     src = "https://github.com/wbelser/capitalize.nvim",
-    version = vim.version.range("0.1"),
+    version = vim.version.range("0.2"),
   },
 })
 ```
@@ -44,6 +44,20 @@ Restart Neovim after installing.
 
 `:FixCapitalization` without a range warns and makes no edit. `<C-v>` blockwise selections are unsupported and produce a warning.
 
+## Reserved words (v0.2)
+
+Use an allowlist for proper nouns or product names that should keep their stored casing:
+
+- In Visual mode, press `<leader>cp` to add the selection to the project list, or `<leader>cg` to add it to the global list.
+- Run `:CapitalizeAddReserved project` or `:CapitalizeAddReserved global` (a Visual range is supported, e.g. `:'<,'>CapitalizeAddReserved project`).
+
+Allowlist files are plain text, one word or phrase per line. Blank lines and `#` comments are ignored. Entries are trimmed and internal whitespace is collapsed on read/add.
+
+- Global list: `stdpath("config")/capitalize-allowlist.txt`
+- Project list: `.capitalize-allowlist.txt` at the Git repository root (or the current working directory outside Git)
+
+Matching is case-insensitive over whole words or phrases, and the stored casing is restored in transformed text. When the same key exists in both lists, the project entry overrides the global entry. Built-in protections (`I`, `I`-contractions, all-caps tokens such as `NASA`, and title abbreviations such as `Dr.`) remain fixed and win over allowlist casing.
+
 ## Behavior
 
 `capitalize.nvim` lowercases unprotected mid-sentence capitals, capitalizes sentence and paragraph starts, and leaves text outside the selection untouched. Punctuation, whitespace, indentation, and line breaks are preserved. Sentence boundaries are `.`, `!`, and `?` followed by whitespace, with common abbreviations such as `Mr.`, `e.g.`, and `i.e.` ignored.
@@ -53,14 +67,15 @@ Protected tokens include:
 - standalone `I` and contractions such as `I'm`, `I've`, `I'll`, and `I'd`
 - all-uppercase tokens of two or more letters, such as `NASA`, `OK`, and `USA`, including possessives like `NASA's`
 - title abbreviations such as `Mr.`, `Mrs.`, `Ms.`, `Dr.`, and `Prof.`
+- reserved words/phrases from the allowlist (see above), matched case-insensitively with their stored casing restored
 
-No `setup()` call is required; v0.1 uses fixed defaults.
+No `setup()` call is required; the plugin uses fixed defaults.
 
 ## Limitations and future work
 
-Proper nouns are not detected in v0.1, so names outside the protected patterns may be lowercased. Word rules are ASCII-oriented and do not cover full Unicode or non-Latin sentence semantics.
+Proper nouns are not detected automatically, but you can preserve them with the v0.2 allowlist. Word rules are ASCII-oriented and do not cover full Unicode or non-Latin sentence semantics.
 
-A proper-noun allowlist (global and project-local), a command to add the current Visual selection to it, and a fuller `setup()` configuration surface are future work; see [DESIGN.md](DESIGN.md).
+A fuller `setup()` configuration surface (mapping/command options, abbreviation/protection overrides, allowlist path overrides) is future work; see [DESIGN.md](DESIGN.md).
 
 ## License
 

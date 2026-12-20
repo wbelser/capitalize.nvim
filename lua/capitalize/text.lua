@@ -152,9 +152,94 @@ local function protected_form(word)
   return nil
 end
 
-function M.transform(text, previous)
+local function split_words(value)
+  local words = {}
+  for word in value:gmatch("%S+") do
+    table.insert(words, word)
+  end
+  return words
+end
+
+local function prepare_entries(entries)
+  local prepared = {}
+  for _, entry in ipairs(entries or {}) do
+    if type(entry) == "string" then
+      local words = split_words(entry)
+      if #words > 0 then
+        table.insert(prepared, {
+          words = words,
+          key = table.concat(words, " "):lower(),
+        })
+      end
+    end
+  end
+
+  table.sort(prepared, function(a, b)
+    if #a.words == #b.words then
+      return a.key < b.key
+    end
+    return #a.words > #b.words
+  end)
+
+  return prepared
+end
+
+-- Try to match a reserved entry at word_start. Phrase entries may contain only
+-- horizontal whitespace between words, so they never cross a line or a
+-- sentence boundary. Built-in protections win over allowlist casing.
+local function match_reserved(text, position, entries)
+  for _, entry in ipairs(entries) do
+    local cursor = position
+    local replacements = {}
+    local separators = {}
+    local matched = true
+
+    for index, stored_word in ipairs(entry.words) do
+      local word_start, word_end = text:find(WORD, cursor)
+      if not word_start or word_start ~= cursor then
+        matched = false
+        break
+      end
+
+      local actual = text:sub(word_start, word_end)
+      if actual:lower() ~= stored_word:lower() or protected_form(actual) then
+        matched = false
+        break
+      end
+
+      table.insert(replacements, stored_word)
+      cursor = word_end + 1
+
+      if index < #entry.words then
+        local next_start = text:find(WORD, cursor)
+        if not next_start then
+          matched = false
+          break
+        end
+
+        local separator = text:sub(cursor, next_start - 1)
+        if separator == "" or separator:find("[^\t ]") then
+          matched = false
+          break
+        end
+
+        table.insert(separators, separator)
+        cursor = next_start
+      end
+    end
+
+    if matched then
+      return replacements, separators, cursor - 1
+    end
+  end
+
+  return nil
+end
+
+function M.transform(text, previous, reserved_entries)
   text = text or ""
 
+  local entries = prepare_entries(reserved_entries)
   local at_sentence_start = context_starts_sentence(previous)
   local protect_next_word = false
   local output = {}
@@ -171,26 +256,43 @@ function M.transform(text, previous)
       output[#output + 1] = text:sub(position, word_start - 1)
     end
 
-    local word = text:sub(word_start, word_end)
-    local protected, is_title = protected_form(word)
-
-    if protected then
-      output[#output + 1] = protected
-    elseif protect_next_word or at_sentence_start then
-      output[#output + 1] = title_case(word)
-    else
-      output[#output + 1] = word:lower()
+    local replacements, separators, group_end
+    if #entries > 0 then
+      replacements, separators, group_end = match_reserved(text, word_start, entries)
     end
 
-    if protect_next_word then
+    if replacements then
+      for index, replacement in ipairs(replacements) do
+        output[#output + 1] = replacement
+        if separators[index] then
+          output[#output + 1] = separators[index]
+        end
+      end
       protect_next_word = false
-    end
-    if is_title then
-      protect_next_word = true
-    end
-    at_sentence_start = false
+      at_sentence_start = false
+      position = group_end + 1
+    else
+      local word = text:sub(word_start, word_end)
+      local protected, is_title = protected_form(word)
 
-    position = word_end + 1
+      if protected then
+        output[#output + 1] = protected
+      elseif protect_next_word or at_sentence_start then
+        output[#output + 1] = title_case(word)
+      else
+        output[#output + 1] = word:lower()
+      end
+
+      if protect_next_word then
+        protect_next_word = false
+      end
+      if is_title then
+        protect_next_word = true
+      end
+      at_sentence_start = false
+
+      position = word_end + 1
+    end
 
     local next_word_start = text:find(WORD, position)
     local segment_end = next_word_start and (next_word_start - 1) or #text
