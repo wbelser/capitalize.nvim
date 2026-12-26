@@ -53,6 +53,7 @@ end
 
 local function reset(lines)
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+  vim.api.nvim_win_set_cursor(0, { 1, 0 })
 end
 
 local function current()
@@ -104,6 +105,9 @@ local fixtures = {
   { text = "this Is Fine", previous = 'He said "hello." ', expected = "This is fine" },
   { text = "123 !!!", expected = "123 !!!" },
   { text = "", expected = "" },
+  { text = "this is e.g. a Test.", previous = "Input:\n", expected = "this is e.g. a test." },
+  { text = "first line\n\nsecond Line", previous = "```text\n", expected = "first line\n\nSecond line" },
+  { text = "this is e.g. a Test.", previous = "Input:\n\n", expected = "This is e.g. a test." },
 }
 
 for index, case in ipairs(fixtures) do
@@ -182,6 +186,12 @@ local reserved_fixtures = {
     expected = "2026 was a good year.",
   },
   { text = "i met smith today.", expected = "I met smith today." },
+  {
+    text = "i'm Here and NASA was OK and smith.",
+    previous = "Input: ",
+    entries = { "Smith" },
+    expected = "I'm here and NASA was OK and Smith.",
+  },
 }
 
 for index, case in ipairs(reserved_fixtures) do
@@ -235,6 +245,24 @@ check("no-op buffer", current(), { "Hello. This is fine." })
 reset({ "He paused.", "and It Happened." })
 cap.fix_range({ range = 2, line1 = 2, line2 = 2 })
 check("single line range", current(), { "He paused.", "And it happened." })
+
+-- Manual guide selections: v$ on one line and Vjj over a paragraph.
+reset({ "this is e.g. a Test." })
+feed("v$,cc")
+check("guide v$ single line", current(), { "This is e.g. a test." })
+
+reset({ "first Line", "", "second Line" })
+feed("Vjj,cc")
+check("guide Vjj paragraph", current(), { "First line", "", "Second line" })
+
+-- Unselected text above the selection still controls the first word's casing.
+reset({ "Input:", "this is e.g. a Test." })
+vim.cmd("2FixCapitalization")
+check("unselected preceding label", current(), { "Input:", "this is e.g. a test." })
+
+reset({ "Input:", "first line", "", "second Line" })
+vim.cmd("2,4FixCapitalization")
+check("unselected preceding label with paragraph", current(), { "Input:", "first line", "", "Second line" })
 
 -- Allowlist loading and precedence.
 write(global_path, "Smith\n# comment\n\nNew York\n")

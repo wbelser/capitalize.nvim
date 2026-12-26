@@ -62,6 +62,8 @@ Matching is case-insensitive over whole words or phrases, and the stored casing 
 
 `capitalize.nvim` lowercases unprotected mid-sentence capitals, capitalizes sentence and paragraph starts, and leaves text outside the selection untouched. Punctuation, whitespace, indentation, and line breaks are preserved. Sentence boundaries are `.`, `!`, and `?` followed by whitespace, with common abbreviations such as `Mr.`, `e.g.`, and `i.e.` ignored.
 
+Unselected text before the selection determines whether the first selected word begins a sentence. If it ends with a blank line or a sentence terminator, the first word is capitalized; otherwise the selection is treated as mid-sentence and the first word is lowercased unless it is protected (`I`, `I`-contractions, all-caps tokens, title abbreviations, or an allowlist entry). For consistent manual testing, put the example text alone in a scratch buffer.
+
 Protected tokens include:
 
 - standalone `I` and contractions such as `I'm`, `I've`, `I'll`, and `I'd`

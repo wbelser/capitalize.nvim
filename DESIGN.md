@@ -1,6 +1,10 @@
 # DESIGN.md
 
-Design specification for `capitalize.nvim` v0.1.
+Design specification for `capitalize.nvim` (v0.1 core + v0.2 allowlist).
+
+Status (2026-12-26): v0.1 and the v0.2 reserved-word allowlist described in
+this document are implemented. The full `docs/test.md` manual checklist has been
+run and passed by the user. Deferred items remain deferred.
 
 ## Vision
 
@@ -299,7 +303,13 @@ Required coverage:
 - no-range command warning path,
 - blockwise rejection,
 - multibyte-safe end-column conversion,
-- unchanged/no-op result.
+- unchanged/no-op result,
+- allowlist parsing/precedence/add-flow behavior,
+- alphanumeric-first tokens and preceding-label/mid-sentence context regressions.
+
+`docs/test.md` is the human manual checklist (copyable examples, keystrokes,
+expected results, troubleshooting). It is not a substitute for the headless
+suite.
 
 ## v0.2 reserved-word allowlist
 

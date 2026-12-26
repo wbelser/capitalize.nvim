@@ -33,6 +33,22 @@ scratch buffer, select it, run the command, and compare the result with
    directory outside a Git repository.
 
 4. Start with both allowlist files empty. Remove test entries when finished.
+5. Use a scratch buffer that contains **only** the input text for each test, with
+   the cursor on the first character. Do not leave labels such as `Input:`,
+   headings, or markdown code fences above it. If you copied an example from
+   this guide, delete everything outside the `text` block.
+
+**Important:** text *before* the selection that is not selected still affects the
+result. The plugin looks at the unselected text before the selection to decide
+whether the first selected word starts a sentence. If that preceding text ends
+with a blank line or with `.`, `!`, or `?`, the first word is capitalized; if it
+ends with anything else (such as `Input:` or ```` ```text ````), the plugin
+treats the selection as mid-sentence and does **not** capitalize the first word
+unless it is protected (`I`, `I`-contractions, all-caps tokens, title
+abbreviations, or an allowlist entry). For example, `this is e.g. a Test.` on
+line 1 becomes `This is e.g. a test.`, but the same line below `Input:` becomes
+`this is e.g. a test.`. A blank line immediately above the input resets the
+context to sentence start.
 
 ## How to add a reserved word or phrase
 
@@ -137,7 +153,7 @@ first Line
 second Line
 ```
 
-Select both lines with `Vj`, press `<leader>cc`. Expected:
+Select all three input lines with `Vjj` (or `VG`), press `<leader>cc`. Expected:
 
 ```text
 First line
@@ -300,9 +316,13 @@ visual selection is not supported`. The buffer must not change.
   :lua print(vim.inspect(require("capitalize.allowlist").load(0)))
   ```
 
-- If the first word is unexpectedly lowercase, the selection began
-  mid-sentence. The transform uses the text before the selection to decide the
-  first word's casing.
+- If the first word is unexpectedly lowercase, the plugin considers the
+  selection mid-sentence. Unselected lines above the input (such as `Input:` or
+  a code fence) and starting a charwise selection after the first character
+  both affect the first word's casing. Put the input on line 1 with only the
+  input text in the buffer, or add a blank line directly above it. Protected
+  words (`I`, `I`-contractions, all-caps tokens, title abbreviations, and
+  allowlist entries) keep their casing even mid-sentence.
 - If a proper noun is still lowercased, add the exact word or phrase to an
   allowlist. Proper nouns are not detected automatically.
 - If an Ex add command stored more than you expected, use a line containing

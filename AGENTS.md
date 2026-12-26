@@ -15,7 +15,7 @@ conventions, and deferred work. Read `DESIGN.md` for the behavior spec and
 
 ## Current repository snapshot
 
-As of 2026-12-20 the repo contains:
+As of 2026-12-26 the repo contains:
 
 - `LICENSE` — GPLv3, retained as-is.
 - `AGENTS.md`, `DESIGN.md`, `PLAN.md`, `TODO.md` — agent handoff docs.
@@ -36,8 +36,8 @@ reserved-word allowlist is implemented (global/project plain-text lists, Visual
 add mappings, `:CapitalizeAddReserved`, case-insensitive matching with stored
 casing restored, and project-over-global precedence). The in-repo headless test
 suite exists and passes with `nvim --headless --clean -u NONE -l tests/run.lua`.
-The plugin has also been manually verified by the user for simple prose and is
-behaving well.
+The user has run the full `docs/test.md` manual checklist and confirmed every
+test passed; the v0.2 line is considered good to go.
 
 Still absent from the repo: `pkg.json`, `doc/capitalize.txt`, CI, and release
 tags.
@@ -102,6 +102,9 @@ These decisions came from the `3D` testing issue and should stay stable:
 5. Ex add commands use the supplied line range; the Visual mappings are the
    exact-selection path for adding a word or phrase.
 6. The manual guide does not add a new `setup()` surface or CI.
+7. Manual tests must account for preceding unselected text: a mid-sentence
+   selection lowercases the first word unless protected. `docs/test.md` calls
+   this out explicitly and uses clean scratch-buffer instructions.
 
 ## Implementation conventions
 

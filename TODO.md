@@ -150,7 +150,16 @@ Validated design is in `DESIGN.md`; implementation steps are in `PLAN.md`.
 - [x] Accept alphanumeric-first tokens such as `3D`, `4K`, `2nd`, and `iPhone`.
 - [x] Keep pure numbers as no-ops that still consume sentence-start state.
 - [x] Add headless fixtures for `3D`, `3D class`, `4K`, `iPhone`, and `2026`.
+- [x] Clarify that unselected preceding text controls first-word casing; add
+      clean scratch-buffer instructions in `docs/test.md`.
+- [x] Correct paragraph-selection keystroke to `Vjj` / `VG` and expand
+      troubleshooting in `docs/test.md`.
+- [x] Add regression coverage in `tests/run.lua` for preceding-label context,
+      protected mid-sentence allowlist tokens, `v$`/`Vjj` keystrokes, and Ex
+      ranges with a preceding `Input:` line.
 - [x] Verify `nvim --headless --clean -u NONE -l tests/run.lua` still passes.
+- [x] User completed the full `docs/test.md` manual checklist; all tests
+      passed (v0.2 line accepted).
 
 ## Deferred: full configuration
 

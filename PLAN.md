@@ -1,6 +1,11 @@
 # PLAN.md
 
-Implementation plan for `capitalize.nvim` v0.1.
+Implementation plan for `capitalize.nvim` v0.1, with v0.2 allowlist follow-up.
+
+Status (2026-12-26): Phases 1-4, 6, and 8 are implemented in the repo and the
+headless suite passes. The user has manually passed the full `docs/test.md`
+checklist and accepted the v0.2 line. Phase 5 packaging/release items remain
+open except where noted in `TODO.md` (`pkg.json`, `doc/capitalize.txt`, tag).
 
 ## Objective
 
@@ -290,6 +295,12 @@ Acceptance:
 - All checklist items in `TODO.md` for v0.1 are complete.
 - No deferred feature was implemented.
 - Working tree is ready for user review.
+
+Status (2026-12-26): steps 1, 2, and 5 are complete/satisfied for current
+scope. The full `docs/test.md` manual checklist also passed (user-confirmed).
+Steps 3 and 4 (`vim.pack.add` scratch-load and `:checkhealth vim.pack`) are not
+recorded as completed in this session. `pkg.json`, `doc/capitalize.txt`, and the
+release tag remain absent/not created.
 
 ## Phase 8 — Reserved-word allowlist (v0.2)
 
